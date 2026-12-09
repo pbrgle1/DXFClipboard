@@ -1,5 +1,13 @@
+using System.Runtime.InteropServices;
 using Rhino;
 using Rhino.PlugIns;
+
+// The plug-in's identity: Rhino registers the plug-in and keeps its settings under this ID.
+// Never change it. Versions up to 1.0.6 had none, so their ID was all zeros and Settings was
+// null: Rhino 9 refuses to load such a plug-in, and Rhino 8 could not save its settings.
+[assembly: Guid("AAECB5DE-8E94-431B-BA63-4E873BBB8028")]
+[assembly: PlugInDescription(DescriptionType.Organization, "pbrgle1")]
+[assembly: PlugInDescription(DescriptionType.WebSite, "https://github.com/pbrgle1/DXFClipboard")]
 
 namespace DXFClipboard
 {

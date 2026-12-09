@@ -1,12 +1,13 @@
 ---
 name: DXFclipboard
-version: 1.0.6
+version: 1.0.7
 authors:
 - pbrgle1
 description: >
   Copies selected Rhino curves and points as DXF text
   to the Windows clipboard via the CopyAsDXF command.
   Useful for pasting geometry into other applications.
+  For Rhino 8 and Rhino 9.
 url: "https://github.com/pbrgle1/DXFClipboard"
 icon: icon.png
 keywords:

@@ -1,30 +1,32 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <!-- net7.0 on purpose: every Rhino 8 (.NET 7, 8 or 10) and Rhino 9 (.NET 10) loads it.
+         net8.0 would shut out Rhino 8 before 8.20. -->
     <TargetFramework>net7.0-windows</TargetFramework>
+    <!-- .NET 7 is out of support, which matters for apps that ship their own runtime; Rhino brings its own -->
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <!-- needed for System.Windows.Forms.Clipboard -->
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>DXFClipboard</AssemblyName>
     <RootNamespace>DXFClipboard</RootNamespace>
+    <Version>1.0.7</Version>
+    <Authors>pbrgle1</Authors>
+    <Description>Copies selected curves and points as DXF text to the Windows clipboard, in Rhino 8 and Rhino 9.</Description>
     <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
     <!-- Produce a .rhp instead of .dll -->
     <TargetExt>.rhp</TargetExt>
+    <!-- RhinoCommon 8.0's package only lists .NET Framework; Rhino 8 and 9 load it on .NET 7/8/10 too -->
+    <NoWarn>$(NoWarn);NU1701</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
-    <!--
-      Adjust these paths to match your Rhino 8 installation.
-      Default: C:\Program Files\Rhino 8\System\
-    -->
-    <Reference Include="RhinoCommon">
-      <HintPath>$(RhinoDir)RhinoCommon.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="Rhino.UI">
-      <HintPath>$(RhinoDir)Rhino.UI.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
+    <!-- the oldest Rhino 8, so the package installs on every Rhino 8 and on Rhino 9 (Yak tag rh8_0).
+         A local RhinoCommon.dll would tie the package to the Rhino it came from, and a 9.x version
+         here would make it a Rhino 9-only plug-in. -->
+    <PackageReference Include="RhinoCommon" Version="8.0.23304.9001" ExcludeAssets="runtime" />
   </ItemGroup>
 
 </Project>

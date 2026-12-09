@@ -1,48 +1,21 @@
-# DXFClipboard — Rhino 8 Plugin
+# DXFClipboard — Plug-in for Rhino 8 and Rhino 9
 
-Adds a single command **`CopyAsDXF`** that exports selected curves and points
-as DXF text and places it directly on the Windows clipboard.
+Adds the command **`CopyAsDXF`**, which exports selected curves and points
+as DXF text and places it directly on the Windows clipboard, and
+**`CopyAsDXFSettings`** to choose the DXF export options.
 
----
-
-## Build
-
-### Prerequisites
-| Tool | Version |
-|------|---------|
-| Visual Studio 2022 | 17.x |
-| .NET SDK | 7.0 |
-| Rhino 8 | 8.x (64-bit) |
-
-### Steps
-
-1. Open `DXFClipboard.sln` in Visual Studio.
-
-2. Set the **RhinoDir** MSBuild property to your Rhino installation:
-
-   **Option A — Directory.Build.props** (recommended, create next to the `.sln`):
-   ```xml
-   <Project>
-     <PropertyGroup>
-       <RhinoDir>C:\Program Files\Rhino 8\System\</RhinoDir>
-     </PropertyGroup>
-   </Project>
-   ```
-
-   **Option B — Edit the `.csproj`** and hard-code the path in `<HintPath>`.
-
-3. Build → **Release | x64**.
-
-4. The output is `DXFClipboard\bin\Release\net7.0-windows\DXFClipboard.rhp`.
-
-> ⚠️ **Close Rhino before rebuilding** — the `.rhp` file is locked while Rhino has the plugin loaded.
+One build works in both Rhino 8 and Rhino 9 (Windows).
 
 ---
 
 ## Install
 
+### Package Manager (recommended)
+In Rhino 8 or Rhino 9 run `PackageManager`, search for **DXFclipboard**,
+install it and restart Rhino.
+
 ### Method A — Drag & Drop
-Drag `DXFClipboard.rhp` onto an open Rhino 8 viewport.
+Drag `DXFClipboard.rhp` onto an open Rhino viewport.
 
 ### Method B — PlugInManager
 `Rhino menu → Tools → Plug-in Manager → Install…` → select `DXFClipboard.rhp`.
@@ -102,17 +75,39 @@ profile paths. The file is deleted immediately after the clipboard copy.
 | `RunScript("-_Export …")` fails silently | Rhino command runner restrictions inside plugin commands | Use `FileDwg.WriteFile()` directly |
 | `Environment` ambiguity | `Rhino.DocObjects.Environment` vs `System.Environment` | Aliased as `SysEnv` in source |
 | `.rhp` locked during build | Rhino holds the file open | Close Rhino before rebuilding |
+| "application initialization failed" in Rhino 9 (1.0.6) | The plug-in had no assembly GUID, so Rhino could not give it a settings store | GUID added in 1.0.7 |
 | Clipboard STA requirement | COM clipboard needs STA thread | Dedicated STA thread used for clipboard write |
 
 ---
 
-## Project Structure
+## Versions
+
+| Version | Notes |
+|---------|-------|
+| 1.0.7 | Loads in Rhino 9. Settings from `CopyAsDXFSettings` are now remembered between sessions. Installs on every Rhino 8 (1.0.6 needed 8.28 or later). |
+| 1.0.6 | Rhino 8 only. |
+
+---
+
+## Build from source
+
+Needs the .NET SDK (8 or later). RhinoCommon comes from NuGet, so Rhino does
+not have to be installed to build.
+
+```bash
+dotnet build DXFClipboard/DXFClipboard.csproj -c Release
+```
+
+The output is `DXFClipboard\bin\Release\net7.0-windows\DXFClipboard.rhp`.
+The project targets `net7.0` and RhinoCommon 8.0 on purpose: that one build
+loads in every Rhino 8 and in Rhino 9.
 
 ```
 DXFClipboard.sln
 └─ DXFClipboard/
-   ├─ DXFClipboard.csproj          — net7.0-windows, output .rhp
-   ├─ DXFClipboardPlugin.cs        — PlugIn entry point
-   ├─ CopyAsDXFCommand.cs          — Command logic
-   └─ DXFClipboard.rhp.manifest    — Plugin metadata
+   ├─ DXFClipboard.csproj            — net7.0-windows, output .rhp
+   ├─ DXFClipboardPlugin.cs          — PlugIn entry point
+   ├─ DxfExportSettings.cs           — Export options, saved between sessions
+   ├─ CopyAsDXFCommand.cs            — CopyAsDXF
+   └─ CopyAsDXFSettingsCommand.cs    — CopyAsDXFSettings
 ```
